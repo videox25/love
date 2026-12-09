@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090d18">
+  <title> Video X Hub</title>
+  <style>
+    :root {
+      --bg: #090d18;
+      --text: #f4f7fb;
+      --muted: #9aa8bb;
+      --accent: #63d7ff;
+      --accent-2: #8b7cff;
+      --line: rgba(255,255,255,.09);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh; color: var(--text);
+      background: radial-gradient(circle at 15% 0%, #17264a 0, transparent 34%),
+                  radial-gradient(circle at 90% 10%, #28204d 0, transparent 30%), var(--bg);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Arial, sans-serif;
+    }
+    a { color: inherit; text-decoration: none; }
+    body.has-master-link { cursor: pointer; }
+    .shell { width: min(1180px, calc(100% - 36px)); margin: auto; }
+    header { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(18px); background: rgba(9,13,24,.82); border-bottom: 1px solid var(--line); }
+    .topbar { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 22px; }
+    .brand { font-size: 1.45rem; font-weight: 850; letter-spacing: -.7px; }
+    .brand span { color: var(--accent); }
+    nav { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    nav a, .outline-btn { color: #dce7f5; padding: 10px 14px; border-radius: 999px; font-size: .9rem; transition: .2s ease; }
+    nav a:hover, nav a.active { background: rgba(99,215,255,.12); color: var(--accent); }
+    .outline-btn { border: 1px solid rgba(99,215,255,.5); background: transparent; cursor: pointer; }
+    .outline-btn:hover { background: rgba(99,215,255,.12); }
+    main { padding: 42px 0 58px; }
+    .eyebrow { color: var(--accent); text-transform: uppercase; letter-spacing: 2px; font-size: .75rem; font-weight: 800; }
+    .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 34px; align-items: center; padding: 22px 0 48px; }
+    h1 { font-size: clamp(2.3rem, 5vw, 4.5rem); line-height: 1.02; letter-spacing: -2px; margin: 14px 0 18px; }
+    .gradient { background: linear-gradient(90deg, var(--accent), #b5a5ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .intro { color: var(--muted); line-height: 1.75; max-width: 560px; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
+    .primary-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 13px 21px; border: 0; border-radius: 12px; color: #07111c; background: linear-gradient(110deg, var(--accent), #a5a0ff); font-weight: 800; cursor: pointer; box-shadow: 0 10px 30px rgba(99,215,255,.18); transition: transform .2s, box-shadow .2s; }
+    .primary-btn:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(99,215,255,.28); }
+
+    /* Hero thumbnail */
+    .hero-art { min-height: 310px; aspect-ratio: 16/9; border-radius: 26px; overflow: hidden; position: relative; display: grid; place-items: center; background: linear-gradient(135deg, #1d4665, #34275e 58%, #101a31); border: 1px solid rgba(255,255,255,.13); box-shadow: 0 25px 70px rgba(0,0,0,.32); }
+    .hero-play { position: relative; z-index: 2; width: 86px; height: 86px; display: grid; place-items: center; border-radius: 50%; color: white; font-size: 2rem; padding-left: 5px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.45); box-shadow: 0 0 0 14px rgba(255,255,255,.06); }
+
+    /* Thumbnail image (used in hero + all 4 cards) */
+    .thumb-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+    .thumb-image[src=""] { display: none; }
+
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin: 12px 0 20px; }
+    h2 { font-size: 1.55rem; letter-spacing: -.5px; }
+    .section-head p { color: var(--muted); font-size: .9rem; margin-top: 6px; }
+    .video-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 18px; }
+    .video-card { overflow: hidden; border: 1px solid var(--line); border-radius: 17px; background: linear-gradient(160deg, rgba(23,34,53,.96), rgba(15,23,37,.96)); transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease; }
+    .video-card:hover { transform: translateY(-6px); border-color: rgba(99,215,255,.42); box-shadow: 0 18px 35px rgba(0,0,0,.25); }
+    .thumb { aspect-ratio: 16/9; display: grid; place-items: center; position: relative; overflow: hidden; background: linear-gradient(135deg, #274d6a, #493b78); }
+    .thumb::before { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, transparent, rgba(0,0,0,.36)); z-index: 1; pointer-events: none; }
+    .thumb.t2 { background: linear-gradient(135deg, #5b3d61, #1b5367); }
+    .thumb.t3 { background: linear-gradient(135deg, #66502c, #273e65); }
+    .thumb.t4 { background: linear-gradient(135deg, #245b56, #45356e); }
+    .thumb span { position: relative; z-index: 2; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; padding-left: 3px; background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.55); }
+    .duration { position: absolute; z-index: 2; right: 10px; bottom: 10px; background: rgba(0,0,0,.72); padding: 4px 7px; border-radius: 6px; font-size: .72rem; }
+    .card-info { padding: 15px; }
+    .card-title { font-weight: 750; line-height: 1.4; min-height: 42px; }
+    .meta { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: .78rem; margin: 10px 0 14px; }
+    .card-actions { display: flex; gap: 8px; }
+    .card-actions a { flex: 1; text-align: center; padding: 9px 8px; border-radius: 9px; font-size: .82rem; font-weight: 750; background: rgba(99,215,255,.13); color: var(--accent); }
+    .card-actions a.secondary { background: rgba(255,255,255,.07); color: #dce7f5; }
+    .join-panel { margin-top: 46px; padding: 30px; border-radius: 22px; text-align: center; border: 1px solid var(--line); background: linear-gradient(110deg, rgba(99,215,255,.12), rgba(139,124,255,.14)); }
+    .join-panel p { color: var(--muted); margin: 10px 0 18px; }
+    footer { border-top: 1px solid var(--line); padding: 24px 0 32px; color: var(--muted); text-align: center; font-size: .85rem; }
+    @media (max-width: 900px) { .hero { grid-template-columns: 1fr; } .hero-art { min-height: 250px; } .video-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+    @media (max-width: 620px) { .shell { width: min(100% - 24px, 1180px); } .topbar { padding: 15px 0; flex-direction: column; align-items: flex-start; } nav { gap: 3px; } nav a { padding: 8px 10px; font-size: .82rem; } .hero { padding: 26px 0 34px; gap: 24px; } h1 { letter-spacing: -1.2px; } .hero-art { min-height: 210px; } .video-grid { gap: 12px; } .card-info { padding: 11px; } .card-title { font-size: .9rem; } .meta { flex-direction: column; gap: 4px; } .card-actions { flex-direction: column; } .join-panel { padding: 24px 16px; } }
+    @media (max-width: 390px) { .video-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="shell topbar">
+      <a class="brand" href="#">Video<span>XHub</span></a>
+      <nav aria-label="Main navigation">
+        <a class="active" href="#home">Home</a>
+        <a href="#videos">Explore</a>
+        <a href="#featured">Featured</a>
+      </nav>
+      <a class="outline-btn" href="#join">Get started</a>
+    </div>
+  </header>
+
+  </header>
+
+  <main class="shell" id="home">
+    <section class="hero" id="featured">
+      <div>
+        <div class="eyebrow">18+ ONLY | ADULTS ONLY</div>
+        <h1>WELCOME TO OUR <br><span class="gradient">Video X Hub</span></h1>
+        <p class="intro">Discover. Explore. Enjoy.
+.</p>
+        <div class="hero-actions">
+          <a class="primary-btn" href="#videos">▶ Explore videos</a>
+          <a class="outline-btn" href="#join">join Now </a>
+        </div>
+      </div>
+
+      <!-- ============ 1. HERO THUMBNAIL (boro play icon majhkhane) ============ -->
+      <div class="hero-art" aria-label="Featured video thumbnail">
+        <!-- 👇 Hero image link ekhane boshao (src="" er bhitore) -->
+        <img class="thumb-image"src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj7aMRW2g1N1TPWJwvor_lak2VHHnP5doW8ZBU5TkxPuo7oH-ReBL9FOjos6pKHV9JzoMAoEkqnRrYY-x4Zt3sIzQT6mgHaJOCTnjdMeoEFrL021dykks8Enruvmuea_2c6pwp8kKimAnPdHJl9qrLLIJNENXUkbjqDu0bym_KLCyTm58MZ8t3XP0EHBIOQ/s1200/20260102_094515_0000.png" alt="Featured video thumbnail">
+        <div class="hero-play">▶</div>
+      </div>
+    </section>
+
+    <section id="videos">
+      <div class="section-head">
+        <div><h2>LATEST UPDATES</h2><p>A few picks to get you started</p></div>
+        <span class="eyebrow">Curated for you</span>
+      </div>
+      <div class="video-grid">
+
+        <!-- ============ 2. VIDEO THUMBNAIL 1 ============ -->
+        <article class="video-card">
+          <div class="thumb">
+            <!-- 👇 Thumbnail 1 image link -->
+            <img class="thumb-image" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg0bDzTt7BEUsbQRrW7GTE2BlRbBxA_Liw5PmGsIwgDEJfq_lDjPnY_uQs3I0YoSlcXg19xluYPUEnLk8hxUI4DEF-iCqdlur5F7ozFwvdqTukECK0yFKPIhW27fHOVzTO0lLfUf0gSx3oVBcjEZ8GgU9cAQKNuusgxPf9I9pbRd_GsbQctS2vFMkIOVQvp/s1200/20260103_051905_0000.png" alt="A Journey Through Amazing Places">
+            <span>▶</span><small class="duration">12:48</small>
+          </div>
+          <div class="card-info"><div class="card-title">Busty woman is playing a game with her husband</div><div class="meta"><span>Featured</span><span>New release</span></div><div class="card-actions"><a href="#join">Watch</a><a class="secondary" href="#join">Details</a></div></div>
+        </article>
+
+        <!-- ============ 3. VIDEO THUMBNAIL 2 ============ -->
+        <article class="video-card">
+          <div class="thumb t2">
+            <!-- 👇 Thumbnail 2 image link -->
+            <img class="thumb-image" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjzGuvoFZ4tX7Z6mQ7vIX3Nddk_guDT3CNiJWHnb7PJuDcxdWB4HxyHX8xuTu2O_Qw1TDMvYjSyTSVGTsl6ZUPgPsTCu5RSJXcPzw7oRoouhZD2ONCf7HLq5NXiifXvbBATWXmDsJ-WOPUIJaQSRVOl1E7jRxJw50J9GllR2x8f0vz6SxLfXjWzRWt82ThR/s1200/20260225_040233_0000.png" alt="A Journey Through Amazing Places">
+            <span>▶</span><small class="duration">08:32</small>
+          </div>
+          <div class="card-info"><div class="card-title">ANerdy and busty MILF cheats on naive BF with his naughty....</div><div class="meta"><span>Most Commented</span><span>Popular</span></div><div class="card-actions"><a href="#join">Watch</a><a class="secondary" href="#join">Details</a></div></div>
+        </article>
+
+        <!-- ============ 4. VIDEO THUMBNAIL 3 ============ -->
+        <article class="video-card">
+          <div class="thumb t3">
+            <!-- 👇 Thumbnail 3 image link -->
+            <img class="thumb-image" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjmrsr2a5ru8guphxRMT0CzrkSQDqbVAWseq4a2ILgGQVx3SVjoNfuJlY1HKu1MBwV4a7HSyxAQamVQdfJvraZJoYphLrzLqfQTQSscrT7ku89U8rc7BUHEgOf39Tn1ZUg2IV6fSUPV47l5pOSVALgxhp0zMoy9NAFwdROTQJAJgl6DlS5QYWgF58UteeIv/s1280/20260110_213459_0000.png" alt="Building Better Everyday Habits">
+            <span>▶</span><small class="duration">16:05</small>
+          </div>
+          <div class="card-info"><div class="card-title">Astonishing Latina Mariana Martinez fuc.....</div><div class="meta"><span>Longest
+</span><span>Editor's</span></div><div class="card-actions"><a href="#join">Watch</a><a class="secondary" href="#join">Details</a></div></div>
+        </article>
+
+        <!-- ============ 5. VIDEO THUMBNAIL 4 ============ -->
+        <article class="video-card">
+          <div class="thumb t4">
+            <!-- 👇 Thumbnail 4 image link -->
+            <img class="thumb-image" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh04KpZkexBU3edZcW2Mkwp2Tw47-vsnYU8vRsLAgIcMUtQvx7eZa77co_RjyJCoLVRpBoHEOMo9LjSJGHGav0XWxdcY3SalS-MW4W8eki96r6h3xyd2VHwX7-vMmZ3vX1Dutf_Niap9XRps-runcbFpk2GOvghGb4g76KEyVt0dm2S0_9NlcYtlTAtzHF4/s1200/20260227_041910_0000.png" alt="Inside the World of Technology">
+            <span>▶</span><small class="duration">10:21</small>
+          </div>
+          <div class="card-info"><div class="card-title">Blonde is getting semen all over her pus.....</div><div class="meta"><span>Relevance</span><span>Trending</span></div><div class="card-actions"><a href="#join">Watch</a><a class="secondary" href="#join">Details</a></div></div>
+        </article>
+
+      </div>
+    </section>
+
+    <section class="join-panel" id="join">
+      <div class="eyebrow">Stay in the loop</div>
+      <h2>Find your next favorite video</h2>
+      <p>Explore the collection and check back for more featured picks.</p>
+      <a class="primary-btn" href="#videos">Browse collection</a>
+    </section>
+  </main>
+
+  <footer><div class="shell">© 2026. X video hub.</div></footer>
+
+  <script>
+    // ================= MASTER LINK =================
+    // 👇 Ekhane tomar link boshao. Site-er jekono jaigay click korle ei link notun tab-e khulbe.
+    // Faka ("") rakhle kono link khulbe na, ar menu-r scroll link-gulo ager moto kaj korbe.
+    const MASTER_LINK = "https://livexv7e56v.blogspot.com";
+    // ===============================================
+
+    if (MASTER_LINK.trim()) {
+      document.body.classList.add('has-master-link');
+      document.addEventListener('click', function (event) {
+        event.preventDefault();
+        window.open(MASTER_LINK.trim(), '_blank', 'noopener');
+      });
+    }
+  </script>
+</body>
+</html>
